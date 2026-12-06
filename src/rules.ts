@@ -16,7 +16,7 @@
  * Rule identifiers (BR-*, BR-CO-*, BR-S-*) are the standard's own, because they
  * are what the other side's rejection message will quote; PEPPOL-EN16931-R0xx
  * are Peppol BIS Billing 3.0's, which apply because that is the customization
- * this library writes. Three identifiers are this library's own and are
+ * this library writes. Four identifiers are this library's own and are
  * prefixed so they cannot be mistaken for ones a receiver will quote back. The
  * wording of each check is this library's own; the normative text lives in
  * EN 16931-1, which is published by CEN and not reproduced here.
@@ -148,6 +148,9 @@ const DUE_DATE = "INVOICERULES-DUE-01";
 /** And this one: the check digits of an account identifier in IBAN shape. */
 const IBAN_CHECK_DIGITS = "INVOICERULES-IBAN-01";
 
+/** And this: the date of the invoice a document refers back to (BT-26). */
+const REFERENCE_DATE = "INVOICERULES-REF-01";
+
 const ZERO_RATE = Decimal.parse("0");
 const ZERO = Decimal.zero(2);
 
@@ -207,6 +210,7 @@ export function validate(invoice: Invoice): Result {
   }
 
   validatePayment(invoice, creditNote, check, fail, warn);
+  validateReferences(invoice, check, fail);
 
   invoice.lines.forEach((line, index) => {
     const at = `lines[${index}]`;
@@ -348,6 +352,32 @@ function validatePayment(
     if (account && looksLikeIban(account)) {
       check(IBAN_CHECK_DIGITS, ibanChecksumHolds(account), `${at}.creditTransfer.accountId`,
         `the account identifier "${account}" is in IBAN shape but its check digits do not hold`);
+    }
+  });
+}
+
+/**
+ * BG-3: the invoice this document refers back to, which on a credit note is
+ * what it credits. The number is what a receiver matches on, so a reference
+ * without one points at nothing; and an invoice dated after the document that
+ * refers back to it is one that cannot have been credited yet.
+ */
+function validateReferences(invoice: Invoice, check: Check, fail: Report): void {
+  (invoice.precedingInvoices ?? []).forEach((reference, index) => {
+    const at = `precedingInvoices[${index}]`;
+    check("BR-55", !!reference.id?.trim(), `${at}.id`,
+      "the reference to a preceding invoice gives no invoice number (BT-25)");
+
+    if (reference.issueDate === undefined) return;
+    if (!isDate(reference.issueDate)) {
+      fail(REFERENCE_DATE,
+        `the date of the referenced invoice "${reference.issueDate}" is not a date`,
+        `${at}.issueDate`);
+      return;
+    }
+    if (isDate(invoice.issueDate)) {
+      check(REFERENCE_DATE, reference.issueDate <= invoice.issueDate, `${at}.issueDate`,
+        `the referenced invoice is dated ${reference.issueDate}, after the issue date of the document that refers back to it, ${invoice.issueDate}`);
     }
   });
 }

@@ -96,6 +96,7 @@ function tables(syntax: Syntax): Tables {
       paymentMeans: `${root}/PaymentMeans`,
       paymentTerms: `${root}/PaymentTerms/Note`,
       purchaseOrderReference: `${root}/OrderReference/ID`,
+      precedingInvoices: `${root}/BillingReference`,
       "seller.name": `${supplier}/PartyLegalEntity/RegistrationName`,
       "seller.address.countryCode": `${supplier}/PostalAddress/Country/IdentificationCode`,
       "seller.identification.vatId": `${supplier}/PartyTaxScheme/CompanyID`,
@@ -156,6 +157,12 @@ const PAYMENT_MEANS_FIELDS: Record<string, string> = {
   "creditTransfer.accountId": "/PayeeFinancialAccount/ID",
   "creditTransfer.accountName": "/PayeeFinancialAccount/Name",
   "creditTransfer.bic": "/PayeeFinancialAccount/FinancialInstitutionBranch/ID",
+};
+
+/** BG-3, which UBL keeps as a reference to a document rather than a copy of it. */
+const REFERENCE_FIELDS: Record<string, string> = {
+  id: "/ID",
+  issueDate: "/IssueDate",
 };
 
 const ADJUSTMENT_FIELDS: Record<string, string> = {
@@ -233,6 +240,12 @@ export function ublPath(
       return element(`${root}/TaxTotal/TaxSubtotal[${position}]`, SUBTOTAL_FIELDS, field);
     case "paymentMeans":
       return element(`${root}/PaymentMeans[${position}]`, PAYMENT_MEANS_FIELDS, field);
+    case "precedingInvoices":
+      return element(
+        `${root}/BillingReference[${position}]/InvoiceDocumentReference`,
+        REFERENCE_FIELDS,
+        field,
+      );
     case "allowances":
       return element(`${root}/AllowanceCharge[${position}]`, ADJUSTMENT_FIELDS, field);
     case "charges":

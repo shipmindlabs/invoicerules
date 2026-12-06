@@ -78,3 +78,38 @@ test("a document that refers back to nothing writes no reference", () => {
   assert.ok(validate(plain).ok);
   assert.ok(!toUBL(plain).includes("BillingReference"));
 });
+
+// A reference with no number is a reference to nothing: the receiver has no
+// invoice of its own to match the correction against.
+test("a reference without an invoice number fails BR-55, at its own element", () => {
+  const result = validate(creditNote({ precedingInvoices: [{ id: "  " }] }));
+  const violation = result.fatal.find((entry) => entry.rule === "BR-55");
+
+  assert.ok(violation, JSON.stringify(result.fatal));
+  assert.equal(violation.at, "precedingInvoices[0].id");
+  assert.equal(violation.path, "/CreditNote/BillingReference[1]/InvoiceDocumentReference/ID");
+});
+
+test("the referenced invoice's date is a date, and not later than this document", () => {
+  const notADate = validate(
+    creditNote({ precedingInvoices: [{ id: "FV-1", issueDate: "16/08/2026" }] }),
+  );
+  const malformed = notADate.fatal.find((entry) => entry.rule === "INVOICERULES-REF-01");
+  assert.ok(malformed, JSON.stringify(notADate.fatal));
+  assert.equal(
+    malformed.path,
+    "/CreditNote/BillingReference[1]/InvoiceDocumentReference/IssueDate",
+  );
+
+  // The document itself is issued on 2026-09-01, so an invoice dated the day
+  // after it cannot be what this credit note credits.
+  const later = validate(
+    creditNote({ precedingInvoices: [{ id: "FV-1", issueDate: "2026-09-02" }] }),
+  );
+  assert.ok(later.fatal.some((entry) => entry.rule === "INVOICERULES-REF-01"));
+
+  const sameDay = validate(
+    creditNote({ precedingInvoices: [{ id: "FV-1", issueDate: "2026-09-01" }] }),
+  );
+  assert.ok(sameDay.ok);
+});
