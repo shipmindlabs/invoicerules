@@ -47,6 +47,9 @@ export const PEPPOL_BIS_3 =
   "urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0";
 export const PEPPOL_PROFILE = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0";
 
+/** BT-130 as UN/ECE Recommendation 20 writes one item, which is a piece and not an hour. */
+const ONE_ITEM = "C62";
+
 export type UblOptions = {
   readonly customizationId?: string;
   readonly profileId?: string;
@@ -78,7 +81,7 @@ export function toUBL(invoice: Invoice, options: UblOptions = {}): string {
     ];
     return `  <cac:${syntax.line}>
     <cbc:ID>${esc(line.id)}</cbc:ID>
-    <cbc:${syntax.quantity} unitCode="C62">${esc(quantityText(line.quantity))}</cbc:${syntax.quantity}>
+    <cbc:${syntax.quantity} unitCode="${esc(unitCode(line.unit))}">${esc(quantityText(line.quantity))}</cbc:${syntax.quantity}>
     <cbc:LineExtensionAmount currencyID="${esc(currency)}">${esc(line.netAmount)}</cbc:LineExtensionAmount>
 ${lineAdjustments.length > 0 ? lineAdjustments.join("\n") + "\n" : ""}    <cac:Item>
       <cbc:Name>${esc(line.name)}</cbc:Name>
@@ -156,6 +159,12 @@ function quantityText(value: string | number): string {
     // Not a number at all: the rules refuse it, and allowInvalid asked for the document anyway.
     return String(value);
   }
+}
+
+/** BT-130. The element cannot be written without a unit, so a line that gives none counts items. */
+function unitCode(unit: string | undefined): string {
+  const code = unit?.trim();
+  return code ? code : ONE_ITEM;
 }
 
 function party(party: Party): string {

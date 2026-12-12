@@ -134,6 +134,12 @@ export type Line = {
    * document in exponent form.
    */
   readonly quantity: string | number;
+  /**
+   * BT-130: the unit the quantity is counted in, as a UN/ECE Recommendation 20
+   * code — "HUR" for an hour, "KGM" for a kilogram, "C62" for one item. Two
+   * hours and two items are different supplies at the same price.
+   */
+  readonly unit?: string;
   /** BT-146: net price of one item. */
   readonly netPrice: Amount;
   /** BT-131: line net amount, quantity × price less the line's allowances and plus its charges. */

@@ -165,3 +165,79 @@ test("every line becomes an InvoiceLine", () => {
   assert.equal(xml.match(/<cac:InvoiceLine>/g)?.length, 2);
   assert.ok(xml.includes("<cbc:Name>Support</cbc:Name>"));
 });
+
+// Two hours and two items are different supplies at the same price, and the
+// receiver prices what the unit code says, not what the item name suggests.
+test("the unit a quantity is counted in reaches the document", () => {
+  const hours = toUBL(
+    invoice({
+      lines: [
+        {
+          id: "1",
+          name: "Consulting",
+          quantity: 2,
+          unit: "HUR",
+          netPrice: "100.00",
+          netAmount: "200.00",
+          vatCategory: "S",
+          vatRate: "23",
+        },
+      ],
+    }),
+  );
+  assert.ok(hours.includes(`<cbc:InvoicedQuantity unitCode="HUR">2</cbc:InvoicedQuantity>`), hours);
+  assert.ok(!hours.includes(`unitCode="C62"`));
+
+  const kilos = toUBL(
+    invoice({
+      lines: [
+        {
+          id: "1",
+          name: "Coffee beans",
+          quantity: "1.5",
+          unit: "KGM",
+          netPrice: "100.00",
+          netAmount: "150.00",
+          vatCategory: "S",
+          vatRate: "23",
+        },
+      ],
+      vatBreakdown: [{ category: "S", rate: "23", taxableAmount: "150.00", taxAmount: "34.50" }],
+      totals: {
+        lineTotal: "150.00",
+        taxExclusive: "150.00",
+        taxTotal: "34.50",
+        taxInclusive: "184.50",
+        payable: "184.50",
+      },
+    }),
+  );
+  assert.ok(
+    kilos.includes(`<cbc:InvoicedQuantity unitCode="KGM">1.5</cbc:InvoicedQuantity>`),
+    kilos,
+  );
+});
+
+test("a unit code is escaped like any other text", () => {
+  const xml = toUBL(
+    invoice({
+      lines: [
+        {
+          id: "1",
+          name: "Consulting",
+          quantity: 2,
+          unit: `H"UR`,
+          netPrice: "100.00",
+          netAmount: "200.00",
+          vatCategory: "S",
+          vatRate: "23",
+        },
+      ],
+    }),
+  );
+  assert.ok(xml.includes(`unitCode="H&quot;UR"`), xml);
+});
+
+test("a line that gives no unit counts items", () => {
+  assert.ok(toUBL(invoice()).includes(`<cbc:InvoicedQuantity unitCode="C62">2</cbc:InvoicedQuantity>`));
+});

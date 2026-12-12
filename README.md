@@ -108,6 +108,20 @@ decimal string or as a number. `String(1e-7)` is `1e-7`, a form no UBL decimal
 element may carry and no parser on the receiving end will accept, so what is
 written is `0.0000001`.
 
+The unit that quantity is counted in is the line's own `unit` (BT-130), written
+as the `unitCode` attribute: `HUR` for an hour, `KGM` for a kilogram, from
+UN/ECE Recommendation 20. Two hours and two items are different supplies at the
+same price, and the receiver prices what the code says. A line that gives no
+unit is written as `C62`, one item — right for a piece, wrong for anything
+measured, so it is better given.
+
+```ts
+const hour = {
+  id: "1", name: "Consulting", quantity: 2, unit: "HUR",
+  netPrice: "100.00", netAmount: "200.00", vatCategory: "S", vatRate: "23",
+};
+```
+
 ## The VAT breakdown is computed, not summarised
 
 A breakdown group is not a summary of the lines. A document level discount
@@ -346,11 +360,16 @@ list, further up.
   identifier schemes and endpoint identifiers, which document type codes a
   profile allows, the VATEX exemption reason code list, and the address and
   contact rules.
+- **The presence of the quantity and its unit.** BR-22 and BR-23 are not in the
+  catalog yet: a line that gives no unit of measure is written as `C62`, one
+  item, rather than refused.
 - **Code list membership.** The payment means code (BT-81) is read and not looked
   up in UNCL4461; the document type code (BT-3) is matched only against the
-  UNCL1001 codes that make a document a credit note; the currency and country
-  codes are checked for shape rather than against ISO 4217 and ISO 3166-1; a VAT
-  category is constrained by the type in the model, not by a rule.
+  UNCL1001 codes that make a document a credit note; the unit of measure (BT-130)
+  is written as given and not looked up in UN/ECE Recommendation 20; the currency
+  and country codes are checked for shape rather than against ISO 4217 and
+  ISO 3166-1; a VAT category is constrained by the type in the model, not by a
+  rule.
 - **Anything outside the document.** Whether a VAT identifier is registered in
   VIES, whether the buyer can receive a Peppol document, whether the account in
   BT-84 belongs to the seller. Only the IBAN check digits are verified, and only
@@ -395,11 +414,11 @@ of what is missing is above rather than implied.
 
 | | |
 |---|---|
-| Model | EN 16931 semantic terms: parties, lines, document and line level allowances and charges, VAT breakdown, totals, payee, payment means and terms |
+| Model | EN 16931 semantic terms: parties, lines with their unit of measure, document and line level allowances and charges, VAT breakdown, totals, payee, payment means and terms |
 | Rules | the catalog above: presence, lines, allowances and charges, the VAT breakdown, the totals, payment, and three checks of this library's own |
 | Report | every rule evaluated, its outcome, and the element path it looked at |
 | Output | UBL 2.1 Invoice or CreditNote with the Peppol BIS Billing 3.0 customization |
-| Not yet | the reference to the invoice a credit note corrects (BG-3), payment card information (BG-18), direct debit (BG-19), CII and Factur-X syntax, KSeF's FA(3) format, national rule extensions, UBL reading |
+| Not yet | the presence checks for the quantity and its unit (BR-22, BR-23), the reference to the invoice a credit note corrects (BG-3), payment card information (BG-18), direct debit (BG-19), CII and Factur-X syntax, KSeF's FA(3) format, national rule extensions, UBL reading |
 
 ## Install
 
