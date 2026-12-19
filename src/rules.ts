@@ -215,6 +215,7 @@ export function validate(invoice: Invoice): Result {
   invoice.lines.forEach((line, index) => {
     const at = `lines[${index}]`;
     check("BR-21", !!line.id?.trim(), `${at}.id`, "the line has no identifier");
+    check("BR-22", isGiven(line.quantity), `${at}.quantity`, "the line has no invoiced quantity");
     check("BR-25", !!line.name?.trim(), `${at}.name`, "the line has no item name");
     check("BR-CO-04", !!line.vatCategory, `${at}.vatCategory`, "the line has no VAT category");
 
@@ -533,6 +534,11 @@ function safeDecimal(value: string | number | undefined): Decimal | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** BT-129: given at all. Whether it is a number is R120's question, not BR-22's. */
+function isGiven(value: string | number | null | undefined): boolean {
+  return typeof value === "number" || !!value?.trim();
 }
 
 function isDate(value: string | undefined): boolean {

@@ -281,6 +281,7 @@ model field, a rule and a BT number all name the same thing.
 | Rule | Term | What it checks |
 |---|---|---|
 | BR-21 | BT-126 | the line has an identifier |
+| BR-22 | BT-129 | the line states the quantity invoiced |
 | BR-25 | BT-153 | the line names what was sold |
 | BR-CO-04 | BT-151 | the line has a VAT category |
 | BR-27 | BT-146 | the item net price is not negative |
@@ -360,9 +361,8 @@ list, further up.
   identifier schemes and endpoint identifiers, which document type codes a
   profile allows, the VATEX exemption reason code list, and the address and
   contact rules.
-- **The presence of the quantity and its unit.** BR-22 and BR-23 are not in the
-  catalog yet: a line that gives no unit of measure is written as `C62`, one
-  item, rather than refused.
+- **The presence of the unit.** BR-23 is not in the catalog yet: a line that
+  gives no unit of measure is written as `C62`, one item, rather than refused.
 - **Code list membership.** The payment means code (BT-81) is read and not looked
   up in UNCL4461; the document type code (BT-3) is matched only against the
   UNCL1001 codes that make a document a credit note; the unit of measure (BT-130)
@@ -418,7 +418,7 @@ of what is missing is above rather than implied.
 | Rules | the catalog above: presence, lines, allowances and charges, the VAT breakdown, the totals, payment, and three checks of this library's own |
 | Report | every rule evaluated, its outcome, and the element path it looked at |
 | Output | UBL 2.1 Invoice or CreditNote with the Peppol BIS Billing 3.0 customization |
-| Not yet | the presence checks for the quantity and its unit (BR-22, BR-23), the reference to the invoice a credit note corrects (BG-3), payment card information (BG-18), direct debit (BG-19), CII and Factur-X syntax, KSeF's FA(3) format, national rule extensions, UBL reading |
+| Not yet | the presence check for the unit of measure (BR-23), the reference to the invoice a credit note corrects (BG-3), payment card information (BG-18), direct debit (BG-19), CII and Factur-X syntax, KSeF's FA(3) format, national rule extensions, UBL reading |
 
 ## Install
 

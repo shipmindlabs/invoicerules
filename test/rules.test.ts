@@ -93,6 +93,28 @@ test("a line amount that does not match quantity times price is caught", () => {
   assert.equal(violation.path, "/Invoice/InvoiceLine[1]/LineExtensionAmount");
 });
 
+test("a line with no quantity at all is refused under BR-22", () => {
+  const result = validate(
+    invoice({
+      lines: [
+        {
+          id: "1",
+          name: "Consulting",
+          quantity: "   ",
+          netPrice: "100.00",
+          netAmount: "200.00",
+          vatCategory: "S",
+          vatRate: "23",
+        },
+      ],
+    }),
+  );
+  assert.equal(result.ok, false);
+  const violation = result.violations.find((v) => v.rule === "BR-22")!;
+  assert.ok(violation, JSON.stringify(result.violations));
+  assert.equal(violation.at, "lines[0].quantity");
+});
+
 test("VAT that does not match the rate is caught", () => {
   const result = validate(
     invoice({

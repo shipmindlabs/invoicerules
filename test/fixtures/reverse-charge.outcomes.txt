@@ -1,5 +1,5 @@
 valid: true
-checks: 35
+checks: 36
 pass BR-01 id
 pass BR-02 issueDate
 pass BR-03 typeCode
@@ -12,6 +12,7 @@ pass BR-16 lines
 pass BR-CO-09 seller.identification.vatId
 pass INVOICERULES-DUE-01 dueDate
 pass BR-21 lines[0].id
+pass BR-22 lines[0].quantity
 pass BR-25 lines[0].name
 pass BR-CO-04 lines[0].vatCategory
 pass BR-27 lines[0].netPrice
