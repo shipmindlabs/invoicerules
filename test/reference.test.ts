@@ -23,6 +23,7 @@ function creditNote(overrides: Partial<Invoice> = {}): Invoice {
         id: "1",
         name: "Consulting",
         quantity: 1,
+        unit: "C62",
         netPrice: "100.00",
         netAmount: "100.00",
         vatCategory: "S",
