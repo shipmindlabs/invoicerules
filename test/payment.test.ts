@@ -27,6 +27,7 @@ function invoice(overrides: Partial<Invoice> = {}): Invoice {
         id: "1",
         name: "Consulting",
         quantity: 2,
+        unit: "C62",
         netPrice: "100.00",
         netAmount: "200.00",
         vatCategory: "S",

@@ -23,6 +23,7 @@ function line(overrides: Partial<Line> = {}): Line {
     id: "1",
     name: "Consulting",
     quantity: 10,
+    unit: "C62",
     netPrice: "20.00",
     netAmount: "185.00",
     vatCategory: "S",

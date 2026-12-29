@@ -10,6 +10,7 @@ const line = (id: string, netAmount: string, vatCategory: VatCategory, vatRate: 
   id,
   name: "Item",
   quantity: 1,
+  unit: "C62",
   netPrice: netAmount,
   netAmount,
   vatCategory,

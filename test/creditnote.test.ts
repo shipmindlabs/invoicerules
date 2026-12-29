@@ -10,6 +10,7 @@ const line = (netPrice: string, netAmount: string): Line => ({
   id: "1",
   name: "Consulting",
   quantity: 2,
+  unit: "C62",
   netPrice,
   netAmount,
   vatCategory: "S",
